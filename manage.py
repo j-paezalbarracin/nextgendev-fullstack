@@ -6,8 +6,8 @@ def main():
     """Run administrative tasks."""
     os.environ['DJANGO_SETTINGS_MODULE'] = 'core.settings'
     
-    if 'mi_blog.settings' in sys.modules:
-        del sys.modules['mi_blog.settings']
+    if 'coresettings' in sys.modules:
+        del sys.modules['core.settings']
         
     try:
         from django.core.management import execute_from_command_line

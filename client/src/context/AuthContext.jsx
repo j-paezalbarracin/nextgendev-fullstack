@@ -3,13 +3,13 @@ import api from '../api/axios';
 
 const AuthContext = createContext();
 
+// ✅ ESTA ES LA LÍNEA QUE FALTA O ESTÁ MAL ESCRITA
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Al recargar la página, verificamos si hay token y pedimos los datos del usuario
     useEffect(() => {
         const token = localStorage.getItem('access_token');
         if (token) {
@@ -26,12 +26,10 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = async (username, password) => {
-        // 1. Pedimos los tokens
         const response = await api.post('/token/', { username, password });
         localStorage.setItem('access_token', response.data.access);
         localStorage.setItem('refresh_token', response.data.refresh);
         
-        // 2. Pedimos los datos del usuario (username, is_staff, etc.)
         const userResponse = await api.get('/users/me/');
         setUser(userResponse.data);
         

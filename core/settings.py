@@ -90,7 +90,6 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'posts.context_processors.sidebar_data',
             ],
         },
     },
@@ -123,10 +122,10 @@ DATABASES = {
 REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379')
 
 CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [REDIS_URL],
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [{"address": "redis://127.0.0.1:6379", "socket_timeout": 20}],
         },
     },
 }
@@ -167,9 +166,9 @@ USE_TZ = True
 # ============================================
 
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [
-    BASE_DIR / 'posts' / 'static',
-]
+#STATICFILES_DIRS = [
+#    BASE_DIR / 'posts' / 'static',
+#]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
@@ -192,15 +191,6 @@ WHITENOISE_AUTOREFRESH = True
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-
-
-# ============================================
-# AUTENTICACIÓN
-# ============================================
-
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'inicio'
-LOGOUT_REDIRECT_URL = 'inicio'
 
 
 # ============================================

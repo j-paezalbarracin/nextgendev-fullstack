@@ -1,20 +1,22 @@
 import os
 from django.core.asgi import get_asgi_application
 
-# ✅ PRIMERO: Configurar Django
+# 1. Configuramos el entorno PRIMERO
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 
-# ✅ SEGUNDO: Obtener la aplicación Django
+# 2. Inicializamos Django (esto carga las apps)
 django_asgi_app = get_asgi_application()
 
-# ✅ TERCERO: Importar los módulos de Channels (después de configurar Django)
+# 3. AHORA SÍ podemos importar Channels, rutas y middleware
 from channels.routing import ProtocolTypeRouter, URLRouter
-from channels.auth import AuthMiddlewareStack
-from posts.routing import websocket_urlpatterns
+import posts.routing
+from core.middleware import JWTAuthMiddleware
 
 application = ProtocolTypeRouter({
-    'http': django_asgi_app,
-    'websocket': AuthMiddlewareStack(
-        URLRouter(websocket_urlpatterns)
+    "http": django_asgi_app,
+    "websocket": JWTAuthMiddleware(
+        URLRouter(
+            posts.routing.websocket_urlpatterns
+        )
     ),
 })

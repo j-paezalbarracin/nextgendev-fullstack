@@ -13,7 +13,7 @@ class ComentarioConsumer(AsyncWebsocketConsumer):
             self.channel_name
         )
         await self.accept()
-        print(f"✅ Conectado al post {self.post_id}")
+        print(f"Conectado al post {self.post_id}")
 
     async def disconnect(self, close_code):
         await self.channel_layer.group_discard(
@@ -23,13 +23,11 @@ class ComentarioConsumer(AsyncWebsocketConsumer):
         print(f"🔌 Desconectado del post {self.post_id}")
 
     async def receive(self, text_data):
-        from .models import Post, Comentario
-        
         data = json.loads(text_data)
         mensaje = data.get('mensaje')
         usuario = self.scope.get('user')
         
-        print(f"📩 Recibido de {usuario}: {mensaje}")
+        print(f"Recibido de {usuario}: {mensaje}")
         
         if not usuario.is_authenticated:
             await self.send(text_data=json.dumps({
@@ -39,21 +37,21 @@ class ComentarioConsumer(AsyncWebsocketConsumer):
         
         try:
             comentario = await self.guardar_comentario(usuario, mensaje)
-            # ✅ Obtener avatar de forma segura
             avatar_url = await self.obtener_avatar(usuario)
-            print(f"💾 Comentario guardado: ID {comentario.id}")
+            print(f"Comentario guardado: ID {comentario.id}")
         except Exception as e:
-            print(f"❌ Error al guardar: {e}")
+            print(f"Error al guardar: {e}")
             await self.send(text_data=json.dumps({
                 'error': str(e)
             }))
             return
         
-        # ✅ ENVIAR A TODOS LOS CONECTADOS (incluyendo al que envió)
+        # ENVIAR A TODOS LOS CONECTADOS (incluyendo al que envió)
         await self.channel_layer.group_send(
             self.room_group_name,
             {
                 'type': 'enviar_comentario',
+                'id': comentario.id, # <-- ID agregado aquí
                 'mensaje': mensaje,
                 'usuario': usuario.username,
                 'avatar': avatar_url,
@@ -62,8 +60,9 @@ class ComentarioConsumer(AsyncWebsocketConsumer):
         )
 
     async def enviar_comentario(self, event):
-        # ✅ ENVIAR AL CLIENTE (incluyendo avatar)
+        # ENVIAR AL CLIENTE
         await self.send(text_data=json.dumps({
+            'id': event['id'], # <-- Y aquí
             'mensaje': event['mensaje'],
             'usuario': event['usuario'],
             'avatar': event.get('avatar'),
@@ -101,21 +100,18 @@ class NotificacionConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.user = self.scope['user']
         
-        # Si no está autenticado, cerrar conexión
         if not self.user.is_authenticated:
             await self.close()
             return
         
-        # Grupo único por usuario
         self.group_name = f'notificaciones_{self.user.id}'
         
-        # Unirse al grupo
         await self.channel_layer.group_add(
             self.group_name,
             self.channel_name
         )
         await self.accept()
-        print(f'✅ Notificaciones conectadas para {self.user.username}')
+        print(f'Notificaciones conectadas para {self.user.username}')
     
     async def disconnect(self, close_code):
         if hasattr(self, 'group_name'):
@@ -125,7 +121,6 @@ class NotificacionConsumer(AsyncWebsocketConsumer):
             )
     
     async def nueva_notificacion(self, event):
-        """Recibe el evento del grupo y lo envía al cliente"""
         await self.send(text_data=json.dumps({
             'type': 'notificacion',
             'id': event['id'],

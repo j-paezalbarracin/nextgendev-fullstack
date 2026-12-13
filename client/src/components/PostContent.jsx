@@ -4,7 +4,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import CommentIcon from '@mui/icons-material/Comment';
 
-const PostContent = ({ post }) => {
+const PostContent = ({ post, commentsCount }) => {
     return (
         <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <Link to="/" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 mb-4 transition">
@@ -37,7 +37,8 @@ const PostContent = ({ post }) => {
                     <ThumbUpIcon fontSize="small" /> {post.likes_count} Likes
                 </div>
                 <div className="flex items-center gap-2 text-gray-600">
-                    <CommentIcon fontSize="small" /> {post.comentarios_count} Comentarios
+                    <CommentIcon fontSize="small" /> 
+                    {commentsCount !== undefined ? commentsCount : post.comentarios_count} Comentarios
                 </div>
             </div>
         </div>
