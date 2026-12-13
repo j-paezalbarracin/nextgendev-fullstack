@@ -10,7 +10,7 @@ from .serializers import PostSerializer, CategoriaSerializer, ComentarioSerializ
 
 
 # 1. LISTA DE POSTS (Feed)
-class PostListView(generics.ListAPIView):
+class PostListView(generics.ListCreateAPIView):
     serializer_class = PostSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
     
@@ -19,13 +19,25 @@ class PostListView(generics.ListAPIView):
                         .prefetch_related('comentarios') \
                         .order_by('-fecha_publicacion')
 
+    def perform_create(self, serializer):
+        serializer.save(autor=self.request.user)
+
 
 # 2. DETALLE DE POST (con comentarios)
-class PostDetailView(generics.RetrieveAPIView):
+class IsAuthorOrReadOnly(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        # Permitir lectura (GET, HEAD, OPTIONS) a cualquiera
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        # Permitir escritura (PUT, DELETE) solo si es el autor
+        return obj.autor == request.user
+    
+class PostDetailView(generics.RetrieveUpdateDestroyAPIView): # <-- Cambia RetrieveAPIView por RetrieveUpdateDestroyAPIView
     queryset = Post.objects.all()
     serializer_class = PostSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
-    
+    permission_classes = [IsAuthenticatedOrReadOnly, IsAuthorOrReadOnly] # <-- Agregamos el permiso
+
+    # Mantenemos tu método retrieve para devolver los comentarios
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -144,3 +156,13 @@ def toggle_seguir(request, user_id):
 def get_current_user(request):
     serializer = UserSerializer(request.user)
     return Response(serializer.data)
+
+# 7. LISTA DE POSTS GUARDADOS POR EL USUARIO
+class SavedPostsListView(generics.ListAPIView):
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Usamos 'guardados' (el related_name de tu modelo)
+        # y ordenamos por 'creado' (el campo de fecha real)
+        return Post.objects.filter(guardados__user=self.request.user).order_by('-guardados__creado')

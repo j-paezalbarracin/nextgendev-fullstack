@@ -19,4 +19,5 @@ urlpatterns = [
     path('api/users/<int:user_id>/follow/', api_views.toggle_seguir, name='api_toggle_seguir'),
     path('api/categorias/', api_views.CategoriaListView.as_view(), name='api_categorias'),
     path('api/users/me/', api_views.get_current_user, name='api_current_user'),
+    path('api/posts/saved/', api_views.SavedPostsListView.as_view(), name='api_saved_posts'),
 ]

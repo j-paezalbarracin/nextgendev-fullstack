@@ -3,8 +3,24 @@ import { Link } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import CommentIcon from '@mui/icons-material/Comment';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import BookmarkIcon from '@mui/icons-material/Bookmark';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
+import { useAuth } from '../context/AuthContext';
 
-const PostContent = ({ post, commentsCount }) => {
+const PostContent = ({ 
+    post, 
+    commentsCount, 
+    onDelete, 
+    deleting,
+    isSaved,       // <-- Nuevas props
+    onSave,        // <-- Nuevas props
+    saving         // <-- Nuevas props
+}) => {
+    const { user } = useAuth();
+    const isAuthor = user && user.username === post.autor.username;
+
     return (
         <div className="bg-white rounded-xl shadow-md p-6 mb-6">
             <Link to="/" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 mb-4 transition">
@@ -32,7 +48,27 @@ const PostContent = ({ post, commentsCount }) => {
                 {post.contenido}
             </div>
 
-            <div className="flex items-center gap-4 pt-4 border-t border-gray-100">
+            {isAuthor && (
+                <div className="flex gap-2 mb-6">
+                    <Link 
+                        to={`/post/${post.id}/edit`}
+                        className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition"
+                    >
+                        <EditIcon fontSize="small" /> Editar
+                    </Link>
+                    <button 
+                        onClick={onDelete}
+                        disabled={deleting}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition ${
+                            deleting ? 'bg-red-50 text-red-400 cursor-not-allowed' : 'bg-red-100 text-red-700 hover:bg-red-200'
+                        }`}
+                    >
+                        <DeleteIcon fontSize="small" /> {deleting ? 'Eliminando...' : 'Eliminar'}
+                    </button>
+                </div>
+            )}
+
+            <div className="flex items-center gap-6 pt-4 border-t border-gray-100">
                 <div className="flex items-center gap-2 text-gray-600">
                     <ThumbUpIcon fontSize="small" /> {post.likes_count} Likes
                 </div>
@@ -40,6 +76,18 @@ const PostContent = ({ post, commentsCount }) => {
                     <CommentIcon fontSize="small" /> 
                     {commentsCount !== undefined ? commentsCount : post.comentarios_count} Comentarios
                 </div>
+                
+                {/* BOTÓN DE GUARDAR */}
+                <button 
+                    onClick={onSave}
+                    disabled={saving}
+                    className={`flex items-center gap-2 ml-auto transition ${
+                        isSaved ? 'text-gray-900 font-medium' : 'text-gray-500 hover:text-gray-900'
+                    }`}
+                >
+                    {isSaved ? <BookmarkIcon fontSize="small" /> : <BookmarkBorderIcon fontSize="small" />}
+                    {saving ? 'Guardando...' : (isSaved ? 'Guardado' : 'Guardar')}
+                </button>
             </div>
         </div>
     );

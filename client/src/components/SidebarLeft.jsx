@@ -68,26 +68,29 @@ const SidebarLeft = () => {
                         </div>
                         <input 
                             type="text" 
-                            placeholder="Buscar por título..." 
+                            placeholder="Search by title..." 
                             className="w-full pl-10 pr-3 py-2 bg-white border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                         />
                     </div>
-
-                    <Link to="/" className="flex items-center justify-between w-full bg-white text-gray-800 text-sm py-2 px-4 rounded-lg font-medium shadow-sm hover:bg-gray-50 transition border border-gray-200">
-                        <span className="flex items-center gap-2"><HomeIcon fontSize="small" /> Todos los posts</span>
-                    </Link>
-
+                    {/* SOLO LOGUEADOS: Crearte Post */}
+                    {user && (
+                        <>
+                            <Link to="/create" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
+                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Create post</span>
+                            </Link>
+                            </>
+                            )}
+                            <Link to="/" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
+                                <span className="flex items-center gap-2"><HomeIcon fontSize="small" /> All Posts</span>
+                            </Link>
                     {/* SOLO LOGUEADOS: Nuevo Post, Mi Feed, Mis Guardados */}
                     {user && (
                         <>
-                            <Link to="/crear-post" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
-                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Nuevo Post</span>
+                            <Link to="/feed" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
+                                <span className="flex items-center gap-2"><NewspaperIcon fontSize="small" /> My Feed</span>
                             </Link>
-                            <Link to="/feed" className="flex items-center justify-between w-full bg-white text-gray-800 text-sm py-2 px-4 rounded-lg font-medium shadow-sm hover:bg-gray-50 transition border border-gray-200">
-                                <span className="flex items-center gap-2"><NewspaperIcon fontSize="small" /> Mi Feed</span>
-                            </Link>
-                            <Link to="/guardados" className="flex items-center justify-between w-full bg-white text-gray-800 text-sm py-2 px-4 rounded-lg font-medium shadow-sm hover:bg-gray-50 transition border border-gray-200">
-                                <span className="flex items-center gap-2"><BookmarkIcon fontSize="small" /> Mis Guardados</span>
+                            <Link to="/saved" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
+                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> My saved</span>
                             </Link>
                         </>
                     )}
@@ -99,7 +102,7 @@ const SidebarLeft = () => {
                     
                     {user?.is_staff && (
                         <Link to="/crear-categoria" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium mb-2 hover:bg-gray-800 transition">
-                            <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Nueva categoría</span>
+                            <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> New category</span>
                         </Link>
                     )}
                     

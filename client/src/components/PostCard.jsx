@@ -7,9 +7,12 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useLike } from '../hooks/useLike';
+import { useSavePost } from '../hooks/useSavePost'; 
 
 const PostCard = ({ post }) => {
     const { likes, isLiked, handleLike } = useLike(post.likes_count, post.is_liked);
+    // Usamos el hook de guardado
+    const { isSaved, handleSave, loading: saving } = useSavePost(post.id, post.is_saved);
 
     return (
         <div className="bg-white rounded-xl shadow-md mb-6 transition-all duration-300 hover:shadow-lg overflow-hidden flex flex-col">
@@ -73,9 +76,18 @@ const PostCard = ({ post }) => {
                         <span>{post.comentarios_count}</span>
                     </div>
                     
-                    {/* Botón de Guardar (marcador) */}
-                    <button className="text-gray-500 hover:text-gray-900 transition">
-                        <BookmarkBorderIcon fontSize="small" />
+                    {/* Botón de Guardar Dinámico */}
+                    <button 
+                        onClick={handleSave}
+                        disabled={saving}
+                        className={`transition ${isSaved ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'}`}
+                        title={isSaved ? "Quitar de guardados" : "Guardar post"}
+                    >
+                        {isSaved ? (
+                            <BookmarkIcon fontSize="small" />
+                        ) : (
+                            <BookmarkBorderIcon fontSize="small" />
+                        )}
                     </button>
                     
                     {/* Botón Leer más */}

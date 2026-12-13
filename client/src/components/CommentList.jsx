@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import PersonIcon from '@mui/icons-material/Person';
 import SendIcon from '@mui/icons-material/Send';
@@ -7,17 +7,16 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import { useAuth } from '../context/AuthContext';
 
-const CommentList = ({ comments, onAddComment, isConnected }) => {
+// Recibimos todo por props
+const CommentList = ({ 
+    comments, 
+    newComment, 
+    setNewComment, 
+    handleSubmit, 
+    isConnected, 
+    isSubmitting 
+}) => {
     const { user } = useAuth();
-    const [newComment, setNewComment] = useState('');
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!newComment.trim()) return;
-        
-        await onAddComment(newComment);
-        setNewComment('');
-    };
 
     return (
         <>
@@ -32,7 +31,7 @@ const CommentList = ({ comments, onAddComment, isConnected }) => {
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault();
-                                if (newComment.trim() && isConnected) {
+                                if (newComment.trim() && isConnected && !isSubmitting) {
                                     handleSubmit(e);
                                 }
                             }
@@ -40,15 +39,15 @@ const CommentList = ({ comments, onAddComment, isConnected }) => {
                     />
                     <button 
                         type="submit" 
-                        disabled={!isConnected}
+                        disabled={!isConnected || isSubmitting}
                         className={`px-4 py-2 rounded-lg font-medium transition flex items-center gap-2 ${
-                            isConnected 
-                                ? 'bg-gray-900 text-white hover:bg-gray-800' 
-                                : 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                            (!isConnected || isSubmitting)
+                                ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                                : 'bg-gray-900 text-white hover:bg-gray-800'
                         }`}
                     >
                         <SendIcon fontSize="small" /> 
-                        {isConnected ? 'Comentar' : 'Conectando...'}
+                        {isSubmitting ? 'Enviando...' : (isConnected ? 'Comentar' : 'Conectando...')}
                     </button>
                 </form>
             ) : (

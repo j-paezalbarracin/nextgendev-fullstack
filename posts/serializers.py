@@ -49,7 +49,14 @@ class ComentarioSerializer(serializers.ModelSerializer):
 # SERIALIZER: POST
 class PostSerializer(serializers.ModelSerializer):
     autor = UserSerializer(read_only=True)
+    # 1. Mantenemos la categoría anidada para cuando hacemos GET
     categoria = CategoriaSerializer(read_only=True)
+    # 2. Agregamos un campo para recibir el ID cuando hacemos POST
+    categoria_id = serializers.PrimaryKeyRelatedField(
+        queryset=Categoria.objects.all(), 
+        source='categoria', 
+        write_only=True
+    )
     
     # Campos calculados
     likes_count = serializers.IntegerField(source='likes.count', read_only=True)
@@ -61,10 +68,15 @@ class PostSerializer(serializers.ModelSerializer):
         model = Post
         fields = [
             'id', 'titulo', 'contenido', 'fecha_publicacion', 
-            'autor', 'categoria', 'imagen', 
+            'autor', 'categoria', 'categoria_id', # <-- Agregamos categoria_id
+            'imagen', 
             'likes_count', 'comentarios_count', 
             'is_liked', 'is_saved'
         ]
+        # Aseguramos que el autor y la fecha no se puedan modificar desde React
+        read_only_fields = ['autor', 'fecha_publicacion']
+
+    # (Tus métodos get_is_liked y get_is_saved se quedan igual)
     
     def get_is_liked(self, obj):
         request = self.context.get('request')
