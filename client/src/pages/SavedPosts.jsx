@@ -16,7 +16,7 @@ const SavedPosts = () => {
                 <h1 className="text-3xl font-bold text-gray-900">Mis Guardados</h1>
             </div>
 
-            {/* La página simplemente le pasa los datos al componente */}
+
             <SavedPostsList posts={posts} />
         </div>
     );

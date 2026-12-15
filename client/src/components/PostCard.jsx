@@ -71,10 +71,13 @@ const PostCard = ({ post }) => {
                     </button>
                     
                     {/* Comentarios */}
-                    <div className="flex items-center gap-2 text-sm font-medium text-gray-500">
+                    <Link 
+                        to={`/post/${post.id}`} 
+                        className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 transition"
+                    >
                         <CommentIcon fontSize="small" />
                         <span>{post.comentarios_count}</span>
-                    </div>
+                    </Link>
                     
                     {/* Botón de Guardar Dinámico */}
                     <button 

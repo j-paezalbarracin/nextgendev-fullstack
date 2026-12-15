@@ -3,7 +3,6 @@ import api from '../api/axios';
 
 const AuthContext = createContext();
 
-// ✅ ESTA ES LA LÍNEA QUE FALTA O ESTÁ MAL ESCRITA
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
@@ -29,10 +28,8 @@ export const AuthProvider = ({ children }) => {
         const response = await api.post('/token/', { username, password });
         localStorage.setItem('access_token', response.data.access);
         localStorage.setItem('refresh_token', response.data.refresh);
-        
         const userResponse = await api.get('/users/me/');
         setUser(userResponse.data);
-        
         return userResponse.data;
     };
 
@@ -43,7 +40,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider value={{ user, setUser, loading, login, logout }}>
             {children}
         </AuthContext.Provider>
     );

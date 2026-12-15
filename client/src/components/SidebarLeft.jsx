@@ -14,12 +14,14 @@ import FacebookIcon from '@mui/icons-material/Facebook';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import LoginIcon from '@mui/icons-material/Login';
 
 const SidebarLeft = () => {
     const { user, logout } = useAuth();
     const [categorias, setCategorias] = useState([]);
 
-    // Traer categorías de la API
     useEffect(() => {
         api.get('/categorias/')
             .then(res => setCategorias(res.data.results || res.data))
@@ -27,8 +29,9 @@ const SidebarLeft = () => {
     }, []);
 
     return (
-        <aside className="w-64 bg-[#a1a0a042] h-full border-r border-[#b3b1b1] overflow-y-auto flex flex-col justify-between">
-            <div className="p-4">
+        <aside className="w-64 bg-[#a1a0a042] h-full border-r border-[#b3b1b1] flex flex-col overflow-hidden">
+            {/* Contenido superior: perfil y menú (fijos, sin scroll) */}
+            <div className="p-4 pb-0 shrink-0">
                 {/* 1. PERFIL / LOGIN */}
                 <div className="text-center mb-6">
                     <div className="w-16 h-16 bg-gray-300 rounded-full mx-auto mb-2 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
@@ -42,87 +45,88 @@ const SidebarLeft = () => {
                     {user ? (
                         <>
                             <h3 className="font-bold text-gray-800">{user.username}</h3>
-                            <Link to={`/perfil/${user.username}`} className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded hover:bg-gray-200 transition bg-white">
+                            <Link to={`/profile/${user.username}`} className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded-lg hover:bg-gray-200 transition bg-white">
                                 <PersonIcon fontSize="small" /> Perfil
                             </Link>
-                            <button onClick={logout} className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded hover:bg-gray-200 transition bg-white">
+                            <button onClick={logout} className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded-lg hover:bg-gray-200 transition bg-white">
                                 <ExitToAppIcon fontSize="small" /> Cerrar Sesión
                             </button>
                         </>
                     ) : (
                         <>
                             <h3 className="font-bold text-gray-800">Invitado</h3>
-                            <Link to="/login" className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded hover:bg-gray-200 transition bg-white">
-                                <PersonIcon fontSize="small" /> Iniciar Sesión
+                            <Link to="/login" className="flex items-center justify-center gap-2 w-full mt-2 text-sm border border-gray-400 py-1 rounded-lg hover:bg-gray-200 transition bg-white">
+                                <LoginIcon fontSize="small" /> Iniciar Sesión
                             </Link>
+                            <div className="bg-white p-4 rounded-xl shadow-sm mt-4 text-center">
+                                <RocketLaunchIcon className="text-gray-900 mb-2" style={{ fontSize: 36 }} />
+                                <h3 className="font-bold text-gray-900 mb-1">¡Únete a la comunidad!</h3>
+                                <p className="text-xs text-gray-500 mb-4">
+                                    Comparte tus ideas y conecta con otros creadores.
+                                </p>
+                                <Link to="/register" className="w-full flex items-center justify-center gap-2 bg-gray-900 text-white text-sm font-bold py-2 rounded-lg hover:bg-gray-800 transition">
+                                    <PersonAddIcon fontSize="small" /> Registrarse
+                                </Link>
+                            </div>
                         </>
                     )}
                 </div>
 
-                {/* 2. MENÚ GENERAL (Buscador + Todos los posts) - SIEMPRE VISIBLE */}
-                <div className="mb-6 space-y-3">
-                    {/* BUSCADOR */}
+                {/* 2. MENÚ GENERAL */}
+                <div className="mb-4 space-y-3">
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <SearchIcon className="text-gray-400" fontSize="small" />
                         </div>
                         <input 
                             type="text" 
-                            placeholder="Search by title..." 
+                            placeholder="Buscar por título..." 
                             className="w-full pl-10 pr-3 py-2 bg-white border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
                         />
                     </div>
-                    {/* SOLO LOGUEADOS: Crearte Post */}
                     {user && (
                         <>
                             <Link to="/create" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
-                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Create post</span>
+                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Nuevo Post</span>
                             </Link>
-                            </>
-                            )}
-                            <Link to="/" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
-                                <span className="flex items-center gap-2"><HomeIcon fontSize="small" /> All Posts</span>
-                            </Link>
-                    {/* SOLO LOGUEADOS: Nuevo Post, Mi Feed, Mis Guardados */}
-                    {user && (
-                        <>
                             <Link to="/feed" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
-                                <span className="flex items-center gap-2"><NewspaperIcon fontSize="small" /> My Feed</span>
+                                <span className="flex items-center gap-2"><NewspaperIcon fontSize="small" /> Mi Feed</span>
                             </Link>
                             <Link to="/saved" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
-                                <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> My saved</span>
+                                <span className="flex items-center gap-2"><BookmarkIcon fontSize="small" /> Mis Guardados</span>
                             </Link>
                         </>
                     )}
-                </div>
-
-                {/* 3. CATEGORÍAS (Dinámicas desde la API) */}
-                <div>
-                    <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Categorías</h4>
-                    
-                    {user?.is_staff && (
-                        <Link to="/crear-categoria" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium mb-2 hover:bg-gray-800 transition">
-                            <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> New category</span>
-                        </Link>
-                    )}
-                    
-                    <ul className="space-y-1 text-sm text-gray-700">
-                        {categorias.map(cat => (
-                            <li key={cat.id}>
-                                <Link to={`/categoria/${cat.id}`} className="flex items-center justify-between px-2 py-1 rounded hover:bg-gray-200 transition">
-                                    <span className="flex items-center gap-2"><LocalOfferIcon fontSize="small" className="text-gray-400" /> {cat.nombre}</span>
-                                    <span className="bg-white text-gray-600 text-xs px-2 py-0.5 rounded-full border border-gray-300">
-                                        {cat.posts_count}
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    <Link to="/" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium hover:bg-gray-800 transition">
+                        <span className="flex items-center gap-2"><HomeIcon fontSize="small" /> Todos los posts</span>
+                    </Link>
                 </div>
             </div>
 
-            {/* 4. FOOTER (Siempre al final) */}
-            <div className="p-4 border-t border-[#b3b1b1] mt-auto">
+            {/* 3. CATEGORÍAS: esta sección es la única que hace scroll */}
+            <div className="px-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+                <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2 shrink-0">Categorías</h4>
+                {user?.is_staff && (
+                    <Link to="/crear-categoria" className="flex items-center justify-between w-full bg-gray-900 text-white text-sm py-2 px-4 rounded-lg font-medium mb-2 hover:bg-gray-800 transition shrink-0">
+                        <span className="flex items-center gap-2"><AddCircleIcon fontSize="small" /> Nueva categoría</span>
+                    </Link>
+                )}
+                <ul className="space-y-1 text-sm text-gray-700 overflow-y-auto scrollbar-hide flex-1 min-h-0">
+                    {categorias.map(cat => (
+                        <li key={cat.id}>
+                            <Link to={`/categoria/${cat.id}`} className="flex items-center justify-between px-2 py-1 rounded hover:bg-gray-200 transition">
+                                <span className="flex items-center gap-2"><LocalOfferIcon fontSize="small" className="text-gray-400" /> {cat.nombre}</span>
+                                <span className="bg-white text-gray-600 text-xs px-2 py-0.5 rounded-full border border-gray-300">
+                                    {cat.posts_count}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+
+            {/* 4. FOOTER */}
+            <div className="p-4 border-t border-[#b3b1b1] shrink-0 bg-[#a1a0a042]">
                 <div className="flex justify-center gap-3 mb-3">
                     <a href="#" className="w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-800 hover:text-white transition shadow-sm"><TwitterIcon fontSize="small" /></a>
                     <a href="https://github.com/j-paezalbarracin" target="_blank" className="w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-600 hover:bg-gray-800 hover:text-white transition shadow-sm"><GitHubIcon fontSize="small" /></a>

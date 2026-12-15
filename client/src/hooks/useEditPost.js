@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
+import toast from 'react-hot-toast';
 
 export const useEditPost = (postId) => {
     const navigate = useNavigate();
@@ -16,26 +17,18 @@ export const useEditPost = (postId) => {
             data.append('titulo', formData.titulo);
             data.append('contenido', formData.contenido);
             data.append('categoria_id', formData.categoria);
-            
-            // Solo enviamos la imagen si el usuario seleccionó una nueva
-            if (formData.imagen) {
-                data.append('imagen', formData.imagen);
-            }
+            if (formData.imagen) data.append('imagen', formData.imagen);
 
             await api.put(`/posts/${postId}/`, data, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
 
-            // Redirigimos al detalle del post actualizado
+            toast.success('¡Post actualizado correctamente!');
             navigate(`/post/${postId}`);
         } catch (err) {
             console.error(err);
-            if (err.response?.data) {
-                const firstError = Object.values(err.response.data)[0];
-                setError(Array.isArray(firstError) ? firstError[0] : firstError);
-            } else {
-                setError('Error al actualizar el post. Intenta de nuevo.');
-            }
+            toast.error('Error al actualizar el post');
+            setError('Error al actualizar el post');
         } finally {
             setLoading(false);
         }

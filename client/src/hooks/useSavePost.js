@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'; // <-- Agrega useEffect
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
 
 export const useSavePost = (postId, initialIsSaved) => {
     const [isSaved, setIsSaved] = useState(initialIsSaved || false);
@@ -9,11 +10,8 @@ export const useSavePost = (postId, initialIsSaved) => {
     const { user } = useAuth();
     const navigate = useNavigate();
 
-    // ✅ ESTO ES LA MAGIA: Si initialIsSaved cambia (cuando el post carga), actualizamos el estado
     useEffect(() => {
-        if (initialIsSaved !== undefined) {
-            setIsSaved(initialIsSaved);
-        }
+        if (initialIsSaved !== undefined) setIsSaved(initialIsSaved);
     }, [initialIsSaved]);
 
     const handleSave = async () => {
@@ -26,8 +24,10 @@ export const useSavePost = (postId, initialIsSaved) => {
         try {
             const response = await api.post(`/posts/${postId}/save/`);
             setIsSaved(response.data.saved);
+            toast.success(response.data.saved ? 'Post guardado' : 'Post quitado de guardados');
         } catch (error) {
             console.error("Error al guardar el post", error);
+            toast.error('Error al guardar el post');
             if (error.response?.status === 401) navigate('/login');
         } finally {
             setLoading(false);

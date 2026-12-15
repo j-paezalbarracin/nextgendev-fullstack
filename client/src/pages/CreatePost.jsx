@@ -6,7 +6,7 @@ const CreatePost = () => {
     const { createPost, loading, error } = useCreatePost();
 
     return (
-        <div className="max-w-3xl mx-auto mt-10">
+        <div className="max-w-5xl mx-auto mt-10">
             <h1 className="text-3xl font-bold text-gray-900 mb-6">Crear Nuevo Post</h1>
             <PostForm onSubmit={createPost} loading={loading} error={error} />
         </div>
